@@ -65,7 +65,57 @@ $(document).ready(function(){
   };
 
 
-  $('.gal a').simpleLightbox();
+  var previewLinks = $('.gal a[data-preview]');
+  if (previewLinks.length) {
+      var originalLink = $('<a>', {
+          'class': 'sl-original-link',
+          target: '_blank',
+          rel: 'noopener',
+          text: '查看原图 / Open original'
+      });
+      var originalToolbar = $('<div>', {'class': 'sl-original-toolbar'})
+          .append(originalLink);
+
+      // Keep native link behavior, without triggering the lightbox's document
+      // close handler or its image drag/swipe handlers.
+      originalToolbar.on('click touchstart mousedown', function(event) {
+          event.stopPropagation();
+      });
+      previewLinks.on('show.simplelightbox changed.simplelightbox', function() {
+          originalLink.attr('href', $(this).attr('href'));
+          originalToolbar.appendTo('body').show();
+      }).on('change.simplelightbox', function() {
+          originalToolbar.hide();
+      }).on('close.simplelightbox', function() {
+          originalToolbar.detach();
+      });
+      previewLinks.simpleLightbox({
+          sourceAttr: 'data-preview',
+          fileExt: 'webp|png|jpg|jpeg|gif',
+          preloading: false
+      });
+  }
+  var originalGalleryLinks = $('.gal a').not('[data-preview]');
+  if (originalGalleryLinks.length) {
+      originalGalleryLinks.simpleLightbox();
+  }
+
+  // Hidden slides stay lazy until they are about to be displayed.
+  var photoCarousel = $('#carouselExampleIndicators');
+  if (photoCarousel.find('.carousel-photo').length) {
+      var reducedMotion = window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      photoCarousel.carousel({interval: reducedMotion ? false : 5000});
+      photoCarousel.on('slide.bs.carousel', function(event) {
+          $(event.relatedTarget).find('.carousel-photo').attr('loading', 'eager');
+      });
+      if ('IntersectionObserver' in window && !reducedMotion) {
+          var carouselObserver = new IntersectionObserver(function(entries) {
+              photoCarousel.carousel(entries[0].isIntersecting ? 'cycle' : 'pause');
+          });
+          carouselObserver.observe(photoCarousel[0]);
+      }
+  }
 
 
   // Select all links with hashes
@@ -106,10 +156,10 @@ $(document).ready(function(){
     });
 
 
-      $( function() {
+      if ($.fn.datepicker) {
           $( "#datepicker" ).datepicker();
           $( "#datepicker2" ).datepicker();
-       });
+      }
 
     
 
