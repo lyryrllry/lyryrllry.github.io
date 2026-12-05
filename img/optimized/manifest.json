@@ -22,7 +22,20 @@
     "about_widths": [
       480,
       960
-    ]
+    ],
+    "hero_mobile": {
+      "width": 540,
+      "height": 960,
+      "quality": 70,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "about_mobile": {
+      "width": 480,
+      "quality": 70
+    }
   },
   "images": {
     "img/pp/pp1.jpg": {
@@ -3705,6 +3718,13 @@
           "height": 1920,
           "bytes": 456158,
           "sha256": "ecd28524458728640785bf11da04312a1041739693c6bc5c8e7e798111f9795e"
+        },
+        "mobile": {
+          "path": "img/optimized/slider1-mobile.webp",
+          "width": 540,
+          "height": 960,
+          "bytes": 65280,
+          "sha256": "756541b9e9b35d1b573192b35c76fd5276c9c5879f3d7333d066e29ee2d22abf"
         }
       }
     },
@@ -3728,6 +3748,13 @@
           "height": 1280,
           "bytes": 107760,
           "sha256": "529561c73cf9501687880e966a8b55f277b865c4903d6faf9b8f9ef4018deef9"
+        },
+        "mobile": {
+          "path": "img/optimized/slider2-mobile.webp",
+          "width": 540,
+          "height": 960,
+          "bytes": 22096,
+          "sha256": "06b67316214c60070b044c58602c622eef72cb4551b36bc2b4e60821f6656aef"
         }
       }
     },
@@ -3751,6 +3778,13 @@
           "height": 1920,
           "bytes": 132202,
           "sha256": "7d33fb199687135662ee59a22cd3e7c0785d89e4c7aa00e74d6687ac9d7c4456"
+        },
+        "mobile": {
+          "path": "img/optimized/slider3-mobile.webp",
+          "width": 540,
+          "height": 960,
+          "bytes": 18800,
+          "sha256": "9597d4e515588740a21649ca2c21e99db07d98863e9bd40c2acdef7a61b68241"
         }
       }
     },
@@ -3774,6 +3808,13 @@
           "height": 1440,
           "bytes": 238062,
           "sha256": "a1b980da0b2cb335fcf3fa83fff3bfee2052b216d299da4a42a8f162f4e0e7a1"
+        },
+        "mobile": {
+          "path": "img/optimized/slider4-mobile.webp",
+          "width": 540,
+          "height": 960,
+          "bytes": 23926,
+          "sha256": "768f18b650edc477152fab8a2b8a9f16e43259b6eb2bf972d4b3f7ff098e3b12"
         }
       }
     },
@@ -3797,6 +3838,13 @@
           "height": 1920,
           "bytes": 464682,
           "sha256": "63ed05fe309be0681b594d511564b5b52151a402ff2d1b602d0ac5fffe09f992"
+        },
+        "mobile": {
+          "path": "img/optimized/slider5-mobile.webp",
+          "width": 540,
+          "height": 960,
+          "bytes": 53822,
+          "sha256": "5cb3ab40005e6e2c742822f87d1cc350b2d8a9df2625b1b7cd99a5abba99dcfb"
         }
       }
     },
@@ -3820,6 +3868,13 @@
           "height": 1280,
           "bytes": 281688,
           "sha256": "e9dacc74f430a05ebb72eab4e0f28d7ef9075c044a573cb6b793314ca8dfa2b4"
+        },
+        "mobile": {
+          "path": "img/optimized/about-img-mobile.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 44410,
+          "sha256": "ea4b8330b08686f5f7589401592a4e920486e374735fa19d3bef4941d428748d"
         }
       }
     }

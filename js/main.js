@@ -13,26 +13,31 @@ $(document).ready(function(){
 	$(".fitscreen").css("height", fitscreen);
 
   //-------- Active Sticky Js ----------//
-     $(".default-header").sticky({topSpacing:0});
+     if ($.fn.sticky) {
+         $(".default-header").sticky({topSpacing:0});
+     }
 
   
   //------- Active Nice Select --------//
-     $('select').niceSelect();
+     if ($.fn.niceSelect) {
+         $('select').niceSelect();
+     }
     
 
 
-    $('.active-slider').owlCarousel({
-        center: true,
-        items:1,
-        loop:true
-    })
-    $('.next-trigger').click(function() {
-        $(".active-slider").trigger('next.owl.carousel');
-    })
-        // Go to the previous item
-    $('.prev-trigger').click(function() {
-        $(".active-slider").trigger('prev.owl.carousel');
-    });
+    if ($.fn.owlCarousel) {
+        $('.active-slider').owlCarousel({
+            center: true,
+            items:1,
+            loop:true
+        });
+        $('.next-trigger').click(function() {
+            $(".active-slider").trigger('next.owl.carousel');
+        });
+        $('.prev-trigger').click(function() {
+            $(".active-slider").trigger('prev.owl.carousel');
+        });
+    }
 
 
 
@@ -50,11 +55,6 @@ $(document).ready(function(){
   $('.nav-item a:first').tab('show');
 
 
-     if(document.getElementById("gallery")){
-          $('select').niceSelect();
-    };
-
-
    if(document.getElementById("default-select")){
       $('.img-pop-up').magnificPopup({
           type: 'image',
@@ -65,8 +65,20 @@ $(document).ready(function(){
   };
 
 
+  var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  var mobileViewport = window.matchMedia ?
+      window.matchMedia('(max-width: 767px)').matches : window_width <= 767;
+  var compactPreviews = mobileViewport || !!(connection &&
+      (connection.saveData || /^(slow-2g|2g|3g)$/.test(connection.effectiveType)));
   var previewLinks = $('.gal a[data-preview]');
   if (previewLinks.length) {
+      // Choose once without overwriting either declared preview variant.
+      previewLinks.each(function() {
+          var link = $(this);
+          link.attr('data-lightbox-preview', compactPreviews ?
+              (link.attr('data-preview-mobile') || link.attr('data-preview')) :
+              link.attr('data-preview'));
+      });
       var originalLink = $('<a>', {
           'class': 'sl-original-link',
           target: '_blank',
@@ -90,7 +102,7 @@ $(document).ready(function(){
           originalToolbar.detach();
       });
       previewLinks.simpleLightbox({
-          sourceAttr: 'data-preview',
+          sourceAttr: 'data-lightbox-preview',
           fileExt: 'webp|png|jpg|jpeg|gif',
           preloading: false
       });
@@ -105,11 +117,12 @@ $(document).ready(function(){
   if (photoCarousel.find('.carousel-photo').length) {
       var reducedMotion = window.matchMedia &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      photoCarousel.carousel({interval: reducedMotion ? false : 5000});
+      var autoplay = !compactPreviews && !reducedMotion;
+      photoCarousel.carousel({interval: autoplay ? 5000 : false});
       photoCarousel.on('slide.bs.carousel', function(event) {
           $(event.relatedTarget).find('.carousel-photo').attr('loading', 'eager');
       });
-      if ('IntersectionObserver' in window && !reducedMotion) {
+      if ('IntersectionObserver' in window && autoplay) {
           var carouselObserver = new IntersectionObserver(function(entries) {
               photoCarousel.carousel(entries[0].isIntersecting ? 'cycle' : 'pause');
           });

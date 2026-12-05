@@ -25,23 +25,48 @@ class PhotoMarkup(HTMLParser):
         super().__init__(convert_charrefs=False)
         self.images = images
         self.edits = []
+        self.picture_depth = 0
         self.line_offsets = [0]
         for line in html.splitlines(keepends=True):
             self.line_offsets.append(self.line_offsets[-1] + len(line))
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        mobile_source = None
+        if tag == "picture":
+            self.picture_depth += 1
+            return
         if tag == "a":
             photo = self.images.get(values.get("href"))
             if not photo or "1600" not in photo["variants"]:
                 return
             values["data-preview"] = photo["variants"]["1600"]["path"]
+            values["data-preview-mobile"] = photo["variants"]["960"]["path"]
+        elif tag == "source" and values.get("data-original") in self.images:
+            photo = self.images[values["data-original"]]
+            mobile = photo["variants"].get("mobile")
+            if not mobile:
+                return
+            values.update({
+                "srcset": mobile["path"],
+                "width": str(mobile["width"]),
+                "height": str(mobile["height"]),
+            })
         elif tag == "img":
             original = values.get("data-original", values.get("src"))
             photo = self.images.get(original)
             if not photo:
                 return
             variants = photo["variants"]
+            mobile = variants.get("mobile")
+            if mobile and not self.picture_depth:
+                mobile_source = (
+                    '<picture class="responsive-photo">'
+                    '<source media="(max-width: 767px)" '
+                    f'srcset="{escape(mobile["path"], quote=True)}" '
+                    f'width="{mobile["width"]}" height="{mobile["height"]}" '
+                    f'data-original="{escape(original, quote=True)}">'
+                )
             hero = "carousel-photo" in values.get("class", "").split()
             widths = ("960", "1920") if hero else ("480", "960")
             # Small originals can produce two equal-width variants. A srcset
@@ -76,10 +101,16 @@ class PhotoMarkup(HTMLParser):
             " " + key if value is None else f' {key}="{escape(value, quote=True)}"'
             for key, value in values.items()
         ) + ">"
+        if mobile_source:
+            updated = mobile_source + updated + "</picture>"
         line, column = self.getpos()
         start = self.line_offsets[line - 1] + column
         if raw != updated:
             self.edits.append((start, start + len(raw), updated))
+
+    def handle_endtag(self, tag):
+        if tag == "picture":
+            self.picture_depth = max(0, self.picture_depth - 1)
 
 
 def main():
